@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fotky do ozdob</title>
+<meta name="description" content="Příprava fotek k tisku do vánočních ozdob: výběr papíru, tvaru ozdoby a přesné umístění fotky. Vše běží v prohlížeči, fotky nikam neodcházejí.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<style id="pagecss">@page{size:210mm 297mm;margin:0}</style>
+<style>
+:root{color-scheme:light;--app:#1f5c40;--gold:#e0ad2c;--ink:#1d1d1f;--bg:#e9ece9;--panel:#fff;--line:#d5dbd6;--muted:#5f6b63}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Nunito,system-ui,sans-serif;display:grid;grid-template-rows:auto minmax(0,1fr)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+button,input,select{font:inherit}
+[hidden]{display:none!important}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:7px 12px;cursor:pointer;font-weight:700;white-space:nowrap}
+.btn:hover{border-color:var(--app)}
+.btn.primary{background:var(--gold);border-color:var(--gold);color:#2a1d00}
+.btn.ghost{background:transparent;border-color:#ffffff55;color:#fff}
+.btn.ghost:hover{border-color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+header{background:var(--app);color:#fff;padding:10px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;box-shadow:0 2px 8px #0003;z-index:5}
+header h1{font:800 22px/1 "Baloo 2",sans-serif;margin:0 10px 0 0;display:flex;align-items:center;gap:8px}
+header h1 svg{width:26px;height:26px}
+header .proj{background:#ffffff1a;border:1px solid #ffffff40;color:#fff;border-radius:8px;padding:6px 10px;width:200px}
+header .proj::placeholder{color:#ffffffb0}
+header .sp{flex:1}
+header .zoom{display:flex;align-items:center;gap:6px;font-size:13px}
+header .zoom input{width:110px;accent-color:var(--gold)}
+
+.main{display:grid;grid-template-columns:350px minmax(0,1fr);min-height:0}
+.side{background:var(--panel);border-right:1px solid var(--line);overflow:auto;padding:6px 0 30px}
+details{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;padding:12px 16px;font:800 15px "Baloo 2",sans-serif;color:var(--app);list-style:none;display:flex;justify-content:space-between}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"▸";transition:transform .15s}
+details[open] summary::after{transform:rotate(90deg)}
+.sec{padding:0 16px 14px;display:grid;gap:9px}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.f{display:grid;gap:3px;font-size:12px;color:var(--muted);align-content:end}
+.f input:not([type=range]),.f select{border:1px solid var(--line);border-radius:6px;padding:6px 7px;color:var(--ink);background:#fff;width:100%;font-size:14px}
+input[type=range]{accent-color:var(--app);width:100%}
+.chk{display:flex;gap:7px;align-items:center;font-size:13px}
+.note{font-size:12px;color:var(--muted);margin:0}
+.warn{font-size:12px;color:#a2231d;background:#fdecea;border-radius:6px;padding:6px 8px;margin:0}
+.warn:empty{display:none}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+.shapes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.shapes.five{grid-template-columns:repeat(5,minmax(0,1fr))}
+.shapes button{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:6px 2px 4px;cursor:pointer;font-size:12px;display:grid;justify-items:center;gap:2px}
+.shapes button:hover{border-color:var(--app)}
+.shapes button.on{background:var(--app);border-color:var(--app);color:#fff}
+.shapes svg{width:30px;height:32px;fill:none;stroke:currentColor;stroke-width:3.5;stroke-linejoin:round}
+
+.cnt{display:grid;grid-template-columns:28px minmax(0,1fr) 34px 52px 34px auto;gap:5px;align-items:center;font-size:13px}
+.cnt svg{width:26px;height:28px;fill:none;stroke:var(--app);stroke-width:3.5}
+.cnt button{border:1px solid var(--line);background:#fff;border-radius:7px;height:34px;padding:0 8px;cursor:pointer;font-weight:700;color:var(--ink)}
+.cnt button:hover{border-color:var(--app)}
+.cnt input{border:1px solid var(--line);border-radius:6px;height:34px;text-align:center;width:100%;background:#fff;color:var(--ink);-moz-appearance:textfield;appearance:textfield}
+.cnt input::-webkit-inner-spin-button{display:none}
+
+/* editor vybrané ozdoby */
+#ed{display:block;width:100%;height:300px;background:#dfe5e0;border-radius:10px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#ed:active{cursor:grabbing}
+.sl{display:grid;grid-template-columns:62px 34px minmax(0,1fr) 34px 46px;gap:5px;align-items:center;font-size:12px;color:var(--muted)}
+.sl button{border:1px solid var(--line);background:#fff;border-radius:7px;height:32px;padding:0;cursor:pointer;font-weight:900;color:var(--ink)}
+.sl output{text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+
+.desk{overflow:auto;padding:18px 18px 60px;position:relative}
+.desk.over{outline:4px dashed var(--app);outline-offset:-10px}
+.hint{max-width:760px;margin:0 auto 12px;font-size:13px;color:var(--muted);text-align:center}
+.sheets{display:grid;justify-content:center;gap:26px}
+.sheetwrap{display:grid;gap:6px;justify-items:center}
+.sheetlbl{font-size:12px;color:var(--muted)}
+.sheet{background:#fff;box-shadow:0 4px 18px #0002;display:block;width:calc(var(--pw)*var(--zoom,1))}
+.it{cursor:pointer}
+.it.has{cursor:grab}
+.hit{fill:transparent}
+.sel{fill:none;stroke:var(--gold);stroke-width:1;display:none}
+.it.on .sel{display:block}
+.it:hover .ph0{stroke:var(--app)}
+.ph0{fill:#f7f9f7;stroke:#aab5ad;stroke-width:.3;stroke-dasharray:1.5 1}
+.plus{font:700 4px Nunito,sans-serif;fill:#7b877f;text-anchor:middle}
+.lab{font:2.4px Nunito,Arial,sans-serif;fill:#666;text-anchor:middle}
+.safe{fill:#e5393540;fill-rule:evenodd;pointer-events:none}
+.safeline{fill:none;stroke:#d32f2f;stroke-width:.3;stroke-dasharray:1.5 1;pointer-events:none}
+
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#222;color:#fff;padding:9px 16px;border-radius:8px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;max-width:90vw}
+.toast.on{opacity:1}
+
+@media(max-width:860px){
+  html,body{height:auto}
+  body{display:block}
+  .main{grid-template-columns:minmax(0,1fr)}
+  .side{border-right:0;border-bottom:1px solid var(--line);overflow:visible;padding-bottom:0}
+  .desk{overflow-x:auto;overflow-y:visible;padding:14px 12px 60px}
+  .sheet{width:min(calc(var(--pw)*var(--zoom,1)),calc((100vw - 24px)*max(1,var(--zoom,1))))}
+  header .proj{flex:1 1 140px}
+  header .sp{display:none}
+  .btn{min-height:42px}
+  .f input:not([type=range]),.f select{font-size:16px;min-height:42px}
+  .cnt{grid-template-columns:28px minmax(0,1fr) 44px 48px 44px auto}.cnt button,.cnt input{height:44px}.cnt input{font-size:16px}
+  .sl{grid-template-columns:62px 44px minmax(0,1fr) 44px 46px}.sl button{height:44px}
+}
+
+@media print{
+  html,body{height:auto;display:block;background:#fff}
+  header,.side,.hint,.sheetlbl,.toast,.noprint,.sel,.hit{display:none!important}
+  .main,.desk,.sheets{display:block;overflow:visible;padding:0;margin:0}
+  .sheetwrap{display:block;break-after:page;overflow:hidden;width:var(--pw);height:calc(var(--ph) - .1mm)}
+  .sheetwrap.last{break-after:auto}
+  .sheetwrap.blank{display:none}
+  .sheet{box-shadow:none;width:var(--pw)!important;height:var(--ph);max-width:none;transform:translate(var(--ox),var(--oy))}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1><svg viewBox="0 0 24 24" fill="none" stroke="#e0ad2c" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="14.5" r="7.5"/><path d="M10 7V4.5h4V7M12 4.5V2"/></svg>Fotky do ozdob</h1>
+  <input class="proj" id="projName" placeholder="Název projektu" aria-label="Název projektu">
+  <button class="btn ghost" id="bNew">Nový</button>
+  <button class="btn ghost" id="bOpen" title="Otevřít uložený projekt (.ozdoby.json)">Otevřít…</button>
+  <button class="btn ghost" id="bSave" title="Uložit projekt i s fotkami do souboru">Uložit do souboru</button>
+  <button class="btn ghost" id="bUndo" title="Zpět (Ctrl+Z)">↶ Zpět</button>
+  <span class="sp"></span>
+  <label class="zoom">Lupa <input type="range" id="zoom" min="0.4" max="2" step="0.05" value="1"></label>
+  <button class="btn primary" id="bPrint">🖨 Tisknout</button>
+  <input type="file" id="fOpen" accept=".json,application/json" hidden>
+  <input type="file" id="fBulk" accept="image/*" multiple hidden>
+  <input type="file" id="fOne" accept="image/*" hidden>
+</header>
+
+<div class="main">
+<aside class="side">
+  <details open>
+    <summary>Přidat fotky</summary>
+    <div class="sec">
+      <div class="f">Typ ozdoby pro nové fotky</div>
+      <div class="shapes five" id="newType"></div>
+      <button class="btn primary" id="bBulk">📷 Přidat fotky (víc najednou)</button>
+      <p class="note">Fotky můžeš i přetáhnout myší na papír. „Všechny“ připraví každou fotku ve všech čtyřech tvarech.</p>
+    </div>
+  </details>
+
+  <details open>
+    <summary>Kolik ozdob na papír</summary>
+    <div class="sec">
+      <div id="cnts" class="sec" style="padding:0;gap:6px"></div>
+      <button class="btn" id="bFillAll">Zaplnit list všemi tvary</button>
+      <label class="chk"><input type="checkbox" id="cyc"> Nové ozdoby rovnou vyplnit mými fotkami (střídavě)</label>
+      <button class="btn" id="bFillEmpty">Doplnit fotky do prázdných</button>
+      <label class="chk"><input type="checkbox" id="tight"> Skládat natěsno, když to ušetří papír</label>
+      <p class="note">„Zaplnit“ přidá tolik kusů, kolik se ještě vejde na rozdělaný list. Při skládání natěsno mohou být stromečky na papíru vzhůru nohama, po vystřižení je to jedno.</p>
+    </div>
+  </details>
+
+  <details open id="edBox">
+    <summary>Vybraná ozdoba</summary>
+    <div class="sec" id="edNone"><p class="note">Klikni na ozdobu na papíru a tady si doladíš její tvar a umístění fotky.</p></div>
+    <div class="sec" id="edSec" hidden>
+      <svg id="ed" tabindex="0" role="application" aria-label="Umístění fotky. Tažením nebo šipkami posuneš, kolečkem nebo klávesami plus a minus přiblížíš."></svg>
+      <label class="chk"><input type="checkbox" id="frame" checked> Ukázat rámeček (co po zacvaknutí nebude vidět)</label>
+      <div id="edPos" class="sec" style="padding:0">
+        <div class="sl"><label for="z">Přiblížení</label><button id="zM" aria-label="Oddálit">−</button><input type="range" id="z" min="0" max="100" step="0.5"><button id="zP" aria-label="Přiblížit">+</button><output id="zV"></output></div>
+        <div class="sl"><label for="r">Natočení</label><button id="rM" aria-label="Natočit doleva">↺</button><input type="range" id="r" min="-180" max="180" step="1"><button id="rP" aria-label="Natočit doprava">↻</button><output id="rV"></output></div>
+        <p class="note">Fotku posuneš <b>tažením</b>, přiblížíš <b>kolečkem</b> nebo dvěma prsty. Šipky posouvají jemně.</p>
+        <p class="warn" id="dpi"></p>
+      </div>
+      <div class="f">Typ ozdoby</div>
+      <div class="shapes" id="type"></div>
+      <div class="row">
+        <label class="f">Popisek (nevytiskne se do fotky)<input id="name" placeholder="např. Babička"></label>
+        <label class="f">Počet kusů<input type="number" id="n" min="1" max="50"></label>
+      </div>
+      <div class="btns">
+        <button class="btn" id="bPhoto">Změnit fotku</button>
+        <button class="btn" id="bReset">Vycentrovat</button>
+        <button class="btn" id="bDup">Kopírovat</button>
+        <button class="btn" id="bAllT">Do všech tvarů</button>
+        <button class="btn" id="bL" title="Posunout dřív">◀</button>
+        <button class="btn" id="bR" title="Posunout později">▶</button>
+        <button class="btn" id="bDel">Smazat</button>
+      </div>
+    </div>
+  </details>
+
+  <details open>
+    <summary>Papír</summary>
+    <div class="sec">
+      <div class="row">
+        <label class="f">Formát<select id="paper">
+          <option value="210x297">A4</option><option value="148x210">A5</option><option value="105x148">A6</option><option value="297x420">A3</option>
+          <option value="100x150">Foto 10×15 cm</option><option value="130x180">Foto 13×18 cm</option><option value="90x130">Foto 9×13 cm</option>
+          <option value="215.9x279.4">Letter</option><option value="custom">vlastní</option></select></label>
+        <div class="f">Orientace<button class="btn" id="bRotate">⟲ Otočit papír</button></div>
+      </div>
+      <div class="row">
+        <label class="f">Šířka papíru (mm)<input type="number" step="0.1" id="pw"></label>
+        <label class="f">Výška papíru (mm)<input type="number" step="0.1" id="ph"></label>
+      </div>
+      <div class="row">
+        <label class="f">Mezera mezi ozdobami (mm)<input type="number" step="0.5" min="0" id="gap"></label>
+        <label class="f">Ozdob celkem<input id="count" readonly></label>
+      </div>
+      <label class="chk"><input type="checkbox" id="cut"> Tisknout šedou čáru pro stříhání</label>
+      <label class="chk"><input type="checkbox" id="labels"> Tisknout popisky pod fotkami</label>
+      <p class="warn" id="warn"></p>
+      <p class="note">Ozdoby se na papír poskládají samy. Když se nevejdou, přidá se další list. Víc se jich vejde s menší mezerou.</p>
+      <button class="btn" id="bClear">Smazat všechny ozdoby</button>
+    </div>
+  </details>
+
+  <details>
+    <summary>Tiskárna a kalibrace</summary>
+    <div class="sec">
+      <p class="note">V tiskovém dialogu nastav <b>měřítko 100 % / Skutečná velikost</b>, <b>okraje: žádné</b> a vypni <b>záhlaví a zápatí</b>.</p>
+      <label class="chk"><input type="checkbox" id="ruler"> Tisknout kontrolní úsečku 50 mm</label>
+      <p class="note">Úsečku po vytištění přeměř. Když nemá 50 mm, tiskárna mění měřítko a fotka do rámečku nesedne.</p>
+      <label class="f">Tiskárna<select id="printer"></select></label>
+      <div class="btns">
+        <button class="btn" id="bPrNew">+ Další tiskárna</button>
+        <button class="btn" id="bPrRen">Přejmenovat</button>
+        <button class="btn" id="bPrDel">Smazat</button>
+      </div>
+      <label class="chk"><input type="checkbox" id="showSafe"> Zobrazit nepotisknutelnou plochu (červeně)</label>
+      <div class="row">
+        <label class="f">Okraj nahoře (mm)<input type="number" step="0.5" min="0" id="sT"></label>
+        <label class="f">Okraj dole (mm)<input type="number" step="0.5" min="0" id="sB"></label>
+      </div>
+      <div class="row">
+        <label class="f">Okraj vlevo (mm)<input type="number" step="0.5" min="0" id="sL"></label>
+        <label class="f">Okraj vpravo (mm)<input type="number" step="0.5" min="0" id="sR"></label>
+      </div>
+      <p class="note">Do okrajů se žádná ozdoba neumístí, takže ji tiskárna neořízne.</p>
+      <div class="row">
+        <label class="f">Posun tisku X (mm)<input type="number" step="0.25" id="ox"></label>
+        <label class="f">Posun tisku Y (mm)<input type="number" step="0.25" id="oy"></label>
+      </div>
+    </div>
+  </details>
+
+  <details>
+    <summary>Postup a rozměry</summary>
+    <div class="sec">
+      <p class="note">Vystřihni po šedé čáře, podlep kartonem, vlož do zadního dílu a zacvakni předek. Rámeček zakryje 2 mm po obvodu.</p>
+      <p class="note" id="dims"></p>
+      <p class="note">Vše běží jen ve tvém prohlížeči, fotky se nikam neodesílají. Rozpracovaný projekt se průběžně ukládá v tomto prohlížeči; pro zálohu použij <b>Uložit do souboru</b>.</p>
+      <p class="note">© 2026 Jakub Culek · <a href="https://github.com/Kubacul/FotkyDoOzdob">github.com/Kubacul/FotkyDoOzdob</a> · jen pro osobní použití</p>
+    </div>
+  </details>
+</aside>
+
+<section class="desk" id="desk">
+  <p class="hint">Klikni na ozdobu a uprav ji v panelu, nebo fotku posuň tažením přímo na papíru. Prázdné ozdoby se netisknou.</p>
+  <div class="sheets" id="sheets"></div>
+</section>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+/* ================= tvary (mm, stejné jako 3D modely rámečků) ================= */
+function roundCorners(pts, r, n) {
+  const res = [], N = pts.length;
+  for (let i = 0; i < N; i++) {
+    const p0 = pts[(i + N - 1) % N], p1 = pts[i], p2 = pts[(i + 1) % N];
+    let a = [p0[0] - p1[0], p0[1] - p1[1]], b = [p2[0] - p1[0], p2[1] - p1[1]];
+    const la = Math.hypot(...a), lb = Math.hypot(...b);
+    a = [a[0] / la, a[1] / la]; b = [b[0] / lb, b[1] / lb];
+    const ang = Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1])));
+    const t = Math.min(r / Math.tan(ang / 2), la * .45, lb * .45), rr = t * Math.tan(ang / 2);
+    const bis = [a[0] + b[0], a[1] + b[1]], lbis = Math.hypot(...bis), dc = rr / Math.sin(ang / 2);
+    const c = [p1[0] + bis[0] / lbis * dc, p1[1] + bis[1] / lbis * dc];
+    const a0 = Math.atan2(p1[1] + a[1] * t - c[1], p1[0] + a[0] * t - c[0]);
+    let d = Math.atan2(p1[1] + b[1] * t - c[1], p1[0] + b[0] * t - c[0]) - a0;
+    while (d > Math.PI) d -= 2 * Math.PI;
+    while (d < -Math.PI) d += 2 * Math.PI;
+    for (let k = 0; k <= n; k++) res.push([c[0] + rr * Math.cos(a0 + d * k / n), c[1] + rr * Math.sin(a0 + d * k / n)]);
+  }
+  return res;
+}
+function lantern() {
+  const e = 20 * Math.sqrt(1 - (14 / 22) ** 2);
+  const w = y => { const q = Math.abs(y); return q <= 14 ? 20 * Math.sqrt(1 - (q / 22) ** 2) : 3 + (e - 3) * (1 - (q - 14) / 11) ** 2; };
+  const right = Array.from({length: 101}, (_, k) => { const y = -25 + k / 2; return [w(y), y]; });
+  const cap = s => Array.from({length: 11}, (_, k) => { const a = Math.PI * (k + 1) / 12; return [s * 3 * Math.cos(a), s * (25 + 3 * Math.sin(a))]; });
+  return [...right, ...cap(1), ...right.map(([x, y]) => [-x, y]).reverse(), ...cap(-1)];
+}
+const circle = r => Array.from({length: 180}, (_, k) => [r * Math.cos(k * Math.PI / 90), r * Math.sin(k * Math.PI / 90)]);
+function shape(n, pts) {               // y nahoru -> dolů, střed do 0,0
+  const xs = pts.map(p => p[0]), ys = pts.map(p => -p[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const q = pts.map((p, i) => [xs[i] - (x0 + x1) / 2, ys[i] - (y0 + y1) / 2]);
+  return {n, pts: q, w: x1 - x0, h: y1 - y0, d: 'M' + q.map(p => p.map(v => +v.toFixed(3)).join(' ')).join('L') + 'Z'};
+}
+const T = {
+  kulaty:    shape('Kulatá', circle(25)),
+  lucerna:   shape('Lucerna', lantern()),
+  stromecek: shape('Stromeček', roundCorners([[0, 32], [-23, -20], [23, -20]], 4, 12)),
+  darek:     shape('Dárek', roundCorners([[21, 21], [-21, 21], [-21, -21], [21, -21]], 3, 8)),
+};
+const TK = Object.keys(T), HIDE = 2, WALL = 3.45, ZMAX = 8;
+
+/* ================= data ================= */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+const num = (v, d = 0) => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : d; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const newItem = (t, img = null, name = '') => ({id: uid(), t, img, name, x: .5, y: .45, z: 1, r: 0, n: 1});
+const DEFAULT = () => ({name: '', pw: 210, ph: 297, gap: 2, cut: true, labels: false, tight: true, items: TK.map(t => ({...newItem(t), demo: 1}))});
+function normalize(p) {
+  const d = DEFAULT();
+  return {...d, ...p, items: (p.items || []).filter(l => T[l.t]).map(l => ({...newItem(l.t), ...l}))};
+}
+
+const idb = new Promise(res => {
+  try {
+    const r = indexedDB.open('ozdoby', 1);
+    r.onupgradeneeded = () => { r.result.createObjectStore('kv'); r.result.createObjectStore('img'); };
+    r.onsuccess = () => res(r.result); r.onerror = () => res(null);
+  } catch (e) { res(null); }
+});
+async function dbOp(store, mode, fn) {
+  const db = await idb; if (!db) return;
+  return new Promise(res => {
+    try {
+      const tx = db.transaction(store, mode), rq = fn(tx.objectStore(store));
+      tx.oncomplete = () => res(rq && rq.result); tx.onerror = tx.onabort = () => { if (mode === 'readwrite') toast('Uložení v prohlížeči se nepovedlo, ulož si projekt do souboru.'); res(); };
+    } catch (e) { res(); }
+  });
+}
+const dbGet = (s, k) => dbOp(s, 'readonly', st => st.get(k));
+const dbPut = (s, k, v) => dbOp(s, 'readwrite', st => st.put(v, k));
+
+const IMG = {};                        // id -> {blob, url, w, h}
+let P = DEFAULT(), sel = null;
+
+/* tiskárny: vlastní profily, napoprvé převzaté z aplikace Etikety (stejný web) */
+const PRN_KEYS = ['sT', 'sB', 'sL', 'sR', 'ox', 'oy'];
+let L = {zoom: 1, showSafe: false, frame: true, cyc: true, newT: 'kulaty'};
+const readLS = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } };
+Object.assign(L, readLS('ozdoby-local'));
+if (!Array.isArray(L.printers) || !L.printers.length) {
+  const o = readLS('etikety-local');
+  if (Array.isArray(o.printers) && o.printers.length) { L.printers = o.printers; L.printer = o.printer; }
+  else { L.printers = [{id: 'p1', n: 'Moje tiskárna', sT: 4, sB: 4, sL: 4, sR: 6, ox: 0, oy: 0}]; L.printer = 'p1'; }
+}
+const prn = () => L.printers.find(p => p.id === L.printer) || L.printers[0];
+const saveL = () => { try { localStorage.setItem('ozdoby-local', JSON.stringify(L)); } catch (e) {} };
+
+let saveT;
+function persist() { clearTimeout(saveT); saveT = setTimeout(() => dbPut('kv', 'project', JSON.stringify(P)), 300); }
+const hist = []; let last = '';
+function changed() {
+  const s = JSON.stringify(P);
+  if (s !== last) { hist.push(last); if (hist.length > 60) hist.shift(); last = s; }
+  $('bUndo').disabled = !hist.length; persist();
+}
+function undo() {
+  if (!hist.length) return;
+  last = hist.pop(); P = JSON.parse(last); $('bUndo').disabled = !hist.length; renderAll(); persist();
+}
+function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 2600); }
+
+/* ================= umístění fotky =================
+   x, y = bod fotky (0–1) ve středu tvaru, z = přiblížení (1 = fotka právě vyplní tvar), r = natočení ve stupních */
+function place(l) {
+  const im = IMG[l.img]; if (!im) return null;
+  const a = l.r * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  for (const [x, y] of T[l.t].pts) {
+    const u = x * c + y * s, v = -x * s + y * c;
+    x0 = Math.min(x0, u); x1 = Math.max(x1, u); y0 = Math.min(y0, v); y1 = Math.max(y1, v);
+  }
+  l.z = clamp(l.z, 1, ZMAX);
+  const k = Math.max((x1 - x0) / im.w, (y1 - y0) / im.h) * l.z;      // mm na pixel
+  const W = im.w * k, H = im.h * k;
+  l.x = clamp(l.x, -x0 / W, 1 - x1 / W); l.y = clamp(l.y, -y0 / H, 1 - y1 / H);
+  return {k, W, H, c, s, tf: `rotate(${l.r}) translate(${-l.x * W} ${-l.y * H})`, dpi: 25.4 / k};
+}
+function move(l, dx, dy) {             // posun obrazu o dx, dy mm
+  const g = place(l); if (!g) return;
+  l.x -= (dx * g.c + dy * g.s) / g.W; l.y -= (-dx * g.s + dy * g.c) / g.H;
+}
+function photo(l, clip) {
+  const g = place(l), im = IMG[l.img];
+  return `<g clip-path="url(#${clip})"><image data-img="${l.id}" href="${im.url}" width="${g.W}" height="${g.H}" transform="${g.tf}" preserveAspectRatio="none"/></g>`;
+}
+function refresh(l) {                  // rychlé překreslení jen této fotky
+  const g = place(l); if (!g) return;
+  document.querySelectorAll(`[data-img="${l.id}"]`).forEach(e => { e.setAttribute('width', g.W); e.setAttribute('height', g.H); e.setAttribute('transform', g.tf); });
+  sliders(l, g);
+}
+
+/* ================= skládání na papír ================= */
+const CELL = 1, masks = new Map();
+function mask(t, flip, lab, gap) {     // body obrysu pro test kolize a políčka, která tvar i s mezerou zabere
+  const key = [t, flip, lab, gap].join(); if (masks.has(key)) return masks.get(key);
+  const s = T[t], d = Math.max(gap + .3, .75), poly = [...s.pts], edge = [];
+  const line = (a, b) => { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / .8) || 1; for (let i = 0; i < n; i++) edge.push([a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n]); };
+  poly.forEach((p, i) => line(p, poly[(i + 1) % poly.length]));
+  const box = lab ? [-17, s.h / 2, 17, s.h / 2 + lab] : null;
+  if (box) { const [x, y, X, Y] = box; line([x, y], [X, y]); line([X, y], [X, Y]); line([X, Y], [x, Y]); line([x, Y], [x, y]); }
+  const inside = (x, y) => {
+    if (box && x > box[0] && x < box[2] && y > box[1] && y < box[3]) return true;
+    let c = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if (yi > y !== yj > y && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; }
+    return c;
+  };
+  const cells = [], R = Math.ceil(Math.max(s.w, s.h) / 2 + lab + d + 1);
+  for (let y = -R; y <= R; y += CELL) for (let x = -R; x <= R; x += CELL)
+    if (inside(x, y) || edge.some(p => (p[0] - x) ** 2 + (p[1] - y) ** 2 < d * d)) cells.push([x, y]);
+  const g = Math.round(edge.length * .618); let q = g; while (edge.length % q === 0 || [2, 3, 5, 7, 11, 13].some(v => !(q % v) && !(edge.length % v))) q++;
+  const mix = edge.map((_, i) => edge[i * q % edge.length]);      // rozptýlené pořadí = kolize se pozná dřív
+  const k = flip ? -1 : 1, tf = a => a.map(([x, y]) => [x * k, y * k]);
+  const m = {edge: tf(mix), cells: tf(cells), t: flip ? s.h / 2 + lab : s.h / 2, b: flip ? s.h / 2 : s.h / 2 + lab};
+  if (masks.size > 60) masks.clear();
+  masks.set(key, m); return m;
+}
+/* natěsno: každý kus na první volné místo shora */
+function nest(list, A, maxP) {
+  const nx = Math.ceil(A.w) + 2, ny = Math.ceil(A.h) + 2, pages = [], res = [];
+  for (const t of list) {
+    const s = T[t], O = (t === 'stromecek' ? [0, 1] : [0]).map(f => ({f, ...mask(t, f, A.lab, A.gap)}));
+    let hit = null;
+    for (let p = 0; !hit && p < maxP; p++) {
+      const pg = pages[p] || (pages[p] = {occ: new Uint8Array(nx * ny), from: {}});
+      const y0 = s.h / 2, x0 = s.w / 2;
+      let [i, j] = pg.from[t] || [0, 0];
+      scan: for (; y0 + j * CELL + s.h / 2 <= A.h; j++, i = 0) for (; x0 + i * CELL + s.w / 2 <= A.w; i++) {
+        const x = x0 + i * CELL, y = y0 + j * CELL;
+        for (const o of O) {
+          if (y - o.t < -.001 || y + o.b > A.h) continue;
+          let free = true;
+          for (const e of o.edge) if (pg.occ[Math.floor(y + e[1]) * nx + Math.floor(x + e[0])]) { free = false; break; }
+          if (!free) continue;
+          for (const c of o.cells) {
+            const X0 = Math.floor(x + c[0]), Y0 = Math.floor(y + c[1]);
+            if (X0 >= 0 && Y0 >= 0 && X0 < nx && Y0 < ny) pg.occ[Y0 * nx + X0] = 1;
+          }
+          hit = {p, x, y, f: o.f, t: y - o.t, b: y + o.b}; break scan;
+        }
+      }
+      pg.from[t] = [i, j];
+    }
+    res.push(hit);
+  }
+  return res;
+}
+/* nejmenší vodorovná rozteč dvou kusů (dy = svislý rozdíl středů), aby mezi nimi zbyla mezera */
+const steps = new Map();
+function stepX(t1, f1, t2, f2, dy, A) {
+  const key = [t1, f1, t2, f2, dy.toFixed(2), A.lab, A.gap].join(); if (steps.has(key)) return steps.get(key);
+  const a = mask(t1, f1, A.lab, A.gap).edge, b = mask(t2, f2, A.lab, A.gap).edge, g = Math.max(A.gap, .2) + .05;
+  let need = 0;                        // pro každou dvojici bodů: o kolik musí být druhý vpravo
+  for (const p of a) for (const q of b) { const v = q[1] + dy - p[1]; if (v < g && v > -g) need = Math.max(need, p[0] - q[0] + Math.sqrt(g * g - v * v)); }
+  if (steps.size > 400) steps.clear();
+  steps.set(key, need); return need;
+}
+/* v řadách; lock = sousedé v řadě se do sebe zasunou (stromečky střídavě vzhůru nohama) */
+function shelf(list, A, maxP, lock) {
+  const pages = [], all = [];
+  const put = (row, t) => {
+    const s = T[t]; let best = null;
+    for (const f of lock && t === 'stromecek' ? [0, 1] : [0]) {
+      const y = (row.h + (f ? A.lab : -A.lab)) / 2; let x = s.w / 2;
+      for (const o of row.it) x = Math.max(x, lock ? o.x + stepX(o.t0, o.f, t, f, y - o.cy, A) : o.x + (T[o.t0].w + s.w) / 2 + A.gap);
+      if (x + s.w / 2 <= A.w && (!best || x < best.x - .01)) best = {t0: t, x, f, cy: y};
+    }
+    return best;
+  };
+  const res = list.map(t => {
+    const h = T[t].h + A.lab; let row, o;
+    for (const pg of pages) {
+      for (row of pg.rows) if (row.h >= h - .01 && (o = put(row, t))) break;
+      if (!o && pg.h + A.gap + h <= A.h) { pg.rows.push(row = {h, y: pg.h + A.gap, p: pg.i, it: []}); pg.h += A.gap + h; o = put(row, t); }
+      if (o) break;
+    }
+    if (!o) { if (pages.length >= maxP) return null; pages.push({i: pages.length, h, rows: [row = {h, y: 0, p: pages.length, it: []}]}); o = put(row, t); }
+    Object.assign(o, {p: row.p, y: row.y + o.cy, t: row.y, b: row.y + row.h, row}); row.it.push(o); all.push(o); return o;
+  });
+  const right = r => r.R = r.R ?? Math.max(...r.it.map(o => o.x + T[o.t0].w / 2));
+  all.forEach(o => right(o.row)); all.forEach(o => o.x += (A.w - o.row.R) / 2);
+  return res;
+}
+const lock = (l, A, m) => shelf(l, A, m, true);
+function area() {
+  const p = prn(), foot = $('ruler').checked ? 6 : 0;
+  const m = {l: Math.max(0, p.sL - p.ox), r: Math.max(0, p.sR + p.ox), t: Math.max(0, p.sT - p.oy), b: Math.max(0, p.sB + p.oy) + foot};
+  return {m, foot, lab: P.labels ? 4 : 0, gap: P.gap, w: P.pw - m.l - m.r + .01, h: P.ph - m.t - m.b + .01};
+}
+const fits = (t, A) => T[t].w <= A.w && T[t].h + A.lab <= A.h;
+const nPages = r => r.reduce((a, o) => Math.max(a, o ? o.p + 1 : 0), 0);
+let lay = {};
+function layout() {
+  const A = area(), {m} = A, bad = new Set(), items = [];
+  P.items.forEach(l => { if (!fits(l.t, A)) bad.add(T[l.t].n.toLowerCase()); else for (let c = 0; c < l.n; c++) items.push(l); });
+  const list = items.map(l => l.t), key = JSON.stringify([list, A, P.tight]);
+  if (lay.key !== key) {
+    let r = shelf(list, A, 1e3);
+    if (P.tight) for (const f of [lock, nest]) {
+      const n = nPages(r); if (n < 2) break;
+      const q = f(list, A, n - 1); if (q.every(Boolean)) r = q;
+    }
+    lay = {key, r};
+  }
+  const pages = [];
+  lay.r.forEach((o, i) => (pages[o.p] = pages[o.p] || {out: []}).out.push({...o, l: items[i]}));
+  pages.forEach(pg => {                // vystředit na list
+    const lo = f => Math.min(...pg.out.map(f)), hi = f => Math.max(...pg.out.map(f));
+    const dx = m.l + (A.w - lo(o => o.x - T[o.l.t].w / 2) - hi(o => o.x + T[o.l.t].w / 2)) / 2;
+    const dy = m.t + (A.h - lo(o => o.t) - hi(o => o.b)) / 2;
+    pg.out.forEach(o => { o.x += dx; o.y += dy; });
+  });
+  return {pages, bad, m, foot: A.foot};
+}
+
+/* ================= počty podle tvarů ================= */
+const total = t => P.items.reduce((a, l) => a + (l.t === t ? l.n : 0), 0);
+function photoFor(t) {                 // nejméně použitá fotka v daném tvaru, i s doladěným umístěním
+  const seen = new Map();
+  P.items.forEach(l => { if (IMG[l.img]) { const e = seen.get(l.img) || {l, c: 0}; if (l.t === t) { if (!e.c) e.l = l; e.c += l.n; } seen.set(l.img, e); } });
+  let best = null; for (const e of seen.values()) if (!best || e.c < best.c) best = e;
+  return best && best.l;
+}
+function fillSlot(l) {
+  const s = photoFor(l.t); if (!s) return false;
+  const {img, name, x, y, z, r} = s; Object.assign(l, {img, name: l.name || name, x, y, z, r}); return true;
+}
+const dropDemo = () => { if (P.items.every(l => l.demo)) P.items = []; };   // úvodní ukázka se do počtů nepočítá
+function addSlots(types) {
+  P.items.forEach(l => delete l.demo);
+  types.forEach(t => { const l = newItem(t); if (L.cyc) fillSlot(l); P.items.push(l); });
+}
+function setCount(t, n) {
+  if (n !== total(t)) dropDemo();
+  n = clamp(Math.round(n), 0, 300); let d = n - total(t), lost = 0;
+  if (!d) return renderAll();
+  if (d > 0) addSlots(Array(d).fill(t));
+  else {
+    P.items.forEach(l => delete l.demo);
+    for (const empty of [true, false]) for (let i = P.items.length - 1; i >= 0 && d < 0; i--) {
+      const l = P.items[i]; if (l.t !== t || !IMG[l.img] !== empty) continue;
+      const k = Math.min(l.n, -d); l.n -= k; d += k; if (!empty) lost += k;
+      if (!l.n) P.items.splice(i, 1);
+    }
+  }
+  renderAll(); changed(); if (lost) toast(`Odebráno i s fotkou: ${lost} ks (Ctrl+Z vrátí).`);
+}
+function fillPaper(types) {            // kolik se ještě vejde na rozdělaný (poslední) list
+  const A = area(); types = types.filter(t => fits(t, A));
+  if (!types.length) return toast('Na tento papír se tvar nevejde.');
+  dropDemo();
+  const base = P.items.filter(l => fits(l.t, A)).flatMap(l => Array(l.n).fill(l.t));
+  const pages = Math.max(1, layout().pages.length), cand = Array.from({length: Math.min(400, Math.ceil(A.w * A.h / 900) + 8)}, (_, i) => types[i % types.length]);
+  let best = [];
+  for (const f of P.tight ? [shelf, lock, nest] : [shelf]) {
+    const r = f([...base, ...cand], A, pages); if (!r.slice(0, base.length).every(Boolean)) continue;
+    const got = cand.filter((_, i) => r[base.length + i]); if (got.length > best.length) best = got;
+  }
+  if (!best.length) return toast('List už je plný, víc se nevejde.');
+  addSlots(best); renderAll(); changed(); toast(`Přidáno ${best.length} ks, list je plný.`);
+}
+function renderCounts() {
+  TK.forEach(t => { const e = $('c-' + t); if (document.activeElement !== e) e.value = total(t); });
+  $('bFillEmpty').disabled = !(P.items.some(l => IMG[l.img]) && P.items.some(l => !IMG[l.img]));
+}
+
+function renderSheets() {
+  const p = prn(), R = document.documentElement.style, {pages, bad, m, foot} = layout();
+  R.setProperty('--zoom', L.zoom); R.setProperty('--pw', P.pw + 'mm'); R.setProperty('--ph', P.ph + 'mm');
+  R.setProperty('--ox', p.ox + 'mm'); R.setProperty('--oy', p.oy + 'mm');
+  $('pagecss').textContent = `@page{size:${P.pw}mm ${P.ph}mm;margin:0}`;
+  if (!pages.length) pages.push({out: []});
+  const full = pages.map(pg => pg.out.some(o => IMG[o.l.img])), lastFull = full.lastIndexOf(true);
+  $('sheets').innerHTML = pages.map((pg, i) => {
+    const defs = TK.map(t => `<clipPath id="c${i}-${t}"><path d="${T[t].d}"/></clipPath>`).join('');
+    const items = pg.out.map(({l, x, y, f}) => {
+      const s = T[l.t], has = !!IMG[l.img];
+      return `<g class="it ${has ? 'has' : ''} ${l.id === sel ? 'on' : ''}" data-id="${l.id}" data-f="${f}" transform="translate(${x} ${y})${f ? ' rotate(180)' : ''}">` +
+        (has ? photo(l, `c${i}-${l.t}`) + `<path d="${s.d}" fill="none" stroke="#999" stroke-width=".2" ${P.cut ? '' : 'class="noprint" stroke-dasharray="1 1"'}/>` +
+          (P.labels && l.name ? `<text class="lab" y="${s.h / 2 + 3.2}">${esc(l.name.slice(0, 34))}</text>` : '')
+          : `<g class="noprint"><path class="ph0" d="${s.d}"/><text class="plus" y="1">+ fotka</text><text class="plus" y="6" style="font-weight:400;font-size:3px">${s.n}</text></g>`) +
+        `<path class="sel" d="${s.d}"/><path class="hit" d="${s.d}"/></g>`;
+    }).join('');
+    const safe = L.showSafe ? `<g class="noprint"><path class="safe" d="M0 0H${P.pw}V${P.ph}H0ZM${p.sL} ${p.sT}V${P.ph - p.sB}H${P.pw - p.sR}V${p.sT}Z"/><rect class="safeline" x="${p.sL}" y="${p.sT}" width="${Math.max(0, P.pw - p.sL - p.sR)}" height="${Math.max(0, P.ph - p.sT - p.sB)}"/></g>` : '';
+    const ry = P.ph - m.b + 3.5, rx = m.l + 2;
+    const ruler = foot ? `<path d="M${rx} ${ry - 1.5}v3M${rx} ${ry}h50M${rx + 50} ${ry - 1.5}v3" fill="none" stroke="#000" stroke-width=".2"/><text class="lab" x="${rx + 53}" y="${ry + .9}" style="text-anchor:start">50 mm</text>` : '';
+    return `<div class="sheetwrap ${full[i] ? '' : 'blank'} ${i === lastFull ? 'last' : ''}"><div class="sheetlbl">List ${i + 1} z ${pages.length}</div>` +
+      `<svg class="sheet" viewBox="0 0 ${P.pw} ${P.ph}" xmlns="http://www.w3.org/2000/svg"><defs>${defs}</defs>${safe}${items}${ruler}</svg></div>`;
+  }).join('');
+  $('warn').textContent = bad.size ? `Na tento papír se nevejde: ${[...bad].join(', ')}. Zvol větší formát nebo ho otoč.` : '';
+  $('count').value = P.items.reduce((a, l) => a + l.n, 0) + ` (listů: ${pages.length})`;
+  renderCounts();
+}
+
+/* ================= editor ================= */
+const cur = () => P.items.find(l => l.id === sel);
+let edScale = 1;
+function renderEditor() {
+  const l = cur(); $('edNone').hidden = !!l; $('edSec').hidden = !l; if (!l) return;
+  const s = T[l.t], has = !!IMG[l.img], vw = s.w + 18, vh = s.h + 24, e = $('ed');
+  e.setAttribute('viewBox', `${-vw / 2} ${-vh / 2 - 4} ${vw} ${vh}`);
+  const top = -s.h / 2 - WALL, F = '#26302b';
+  const hang = l.t === 'darek'
+    ? `<g fill="none" stroke="${F}" stroke-width="3.3"><circle cx="-8" cy="${top - 4}" r="4.85"/><circle cx="8" cy="${top - 4}" r="4.85"/></g><circle cy="${top - 3.2}" r="3.6" fill="${F}"/><circle cy="${top - 3.2}" r="1.6" fill="#dfe5e0"/>`
+    : `<circle cy="${top - 1.6}" r="2.6" fill="none" stroke="${F}" stroke-width="2"/>`;
+  e.innerHTML = `<defs><clipPath id="edc"><path d="${s.d}"/></clipPath></defs>` +
+    (L.frame ? hang + `<path d="${s.d}" fill="${F}" stroke="${F}" stroke-width="${2 * WALL}" stroke-linejoin="round"/>` : '') +
+    (has ? photo(l, 'edc') : `<path class="ph0" d="${s.d}"/><text class="plus" y="1">+ vybrat fotku</text>`) +
+    (L.frame ? `<path d="${s.d}" clip-path="url(#edc)" fill="none" stroke="${F}" stroke-opacity="${has ? .8 : .25}" stroke-width="${2 * HIDE}"/>` : `<path d="${s.d}" fill="none" stroke="#777" stroke-width=".25"/>`);
+  $('edPos').hidden = !has; $('bReset').disabled = !has; $('bAllT').disabled = !has;
+  $('bPhoto').textContent = has ? 'Změnit fotku' : 'Vybrat fotku';
+  $('type').querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.t === l.t); b.setAttribute('aria-pressed', b.dataset.t === l.t); });
+  if (document.activeElement !== $('name')) $('name').value = l.name;
+  if (document.activeElement !== $('n')) $('n').value = l.n;
+  if (has) sliders(l, place(l));
+}
+function sliders(l, g) {
+  if (l.id !== sel) return;
+  $('z').value = Math.log(l.z) / Math.log(ZMAX) * 100; $('zV').textContent = Math.round(l.z * 100) + ' %';
+  $('r').value = l.r; $('rV').textContent = Math.round(l.r) + '°';
+  $('dpi').textContent = g.dpi < 180 ? `Fotka má v této velikosti jen ${Math.round(g.dpi)} dpi a může být rozmazaná. Oddal ji, nebo použij větší.` : '';
+}
+
+function renderAll() {
+  if (sel && !cur()) sel = null;
+  $('projName').value = P.name || '';
+  for (const k of ['pw', 'ph', 'gap']) if (document.activeElement !== $(k)) $(k).value = P[k];
+  const o = [...$('paper').options].map(x => x.value), a = P.pw + 'x' + P.ph, b = P.ph + 'x' + P.pw;
+  $('paper').value = o.includes(a) ? a : o.includes(b) ? b : 'custom';
+  $('cut').checked = P.cut; $('labels').checked = P.labels; $('tight').checked = P.tight;
+  renderSheets(); renderEditor();
+}
+function select(id) {
+  sel = id;
+  document.querySelectorAll('.it').forEach(e => e.classList.toggle('on', e.dataset.id === id));
+  $('edBox').open = true; renderEditor();
+}
+const narrow = () => matchMedia('(max-width:860px)').matches;
+
+/* ================= fotky ================= */
+const nameFromFile = f => f.name.replace(/\.[^.]+$/, '').replace(/[_]+/g, ' ')
+  .replace(/^(IMG|DSC|PXL|WP|VID|WhatsApp|Screenshot|Snímek)[\s_-]?.*\d.*$/i, '').replace(/^[\d\s().-]+$/, '').replace(/\s+/g, ' ').trim();
+const openImg = url => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+async function addBlob(id, blob) {
+  const url = URL.createObjectURL(blob), im = await openImg(url);
+  IMG[id] = {blob, url, w: im.naturalWidth, h: im.naturalHeight};
+}
+async function loadImage(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const im = await openImg(url), k = Math.min(1, 2600 / Math.max(im.naturalWidth, im.naturalHeight));
+    const c = document.createElement('canvas');
+    c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .92)), id = uid();
+    await addBlob(id, blob); dbPut('img', id, blob);
+    return id;
+  } catch (e) { toast(`Fotku „${file.name}“ se nepodařilo načíst. Zkus JPG nebo PNG.`); return null; }
+  finally { URL.revokeObjectURL(url); }
+}
+async function addFiles(files) {
+  files = [...files].filter(f => f.type.startsWith('image/') || /\.(jpe?g|png|webp|gif|bmp|heic)$/i.test(f.name));
+  if (!files.length) return;
+  toast(`Načítám fotky: ${files.length}…`);
+  let first = null, ok = 0;
+  for (const f of files) {
+    const id = await loadImage(f); if (!id) continue;
+    ok++;
+    for (const t of L.newT === 'all' ? TK : [L.newT]) {
+      let l = P.items.find(l => !l.img && l.t === t) || (L.newT !== 'all' && P.items.find(l => !l.img && !l.demo));
+      if (l) { l.img = id; l.name = l.name || nameFromFile(f); delete l.demo; }
+      else P.items.push(l = newItem(t, id, nameFromFile(f)));
+      first = first || l.id;
+    }
+  }
+  if (!ok) return;
+  P.items = P.items.filter(l => !l.demo);
+  sel = first; renderAll(); changed(); if (ok === files.length) toast('Hotovo. Teď dolaď umístění fotek.');
+}
+$('bBulk').onclick = () => $('fBulk').click();
+$('fBulk').onchange = e => { const f = [...e.target.files]; e.target.value = ''; addFiles(f); };
+let target = null;
+const pick = id => { target = id; $('fOne').click(); };
+$('fOne').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  const id = await loadImage(f), l = P.items.find(l => l.id === target); if (!id || !l) return;
+  Object.assign(l, {img: id, x: .5, y: .45, z: 1, r: 0}); l.name = l.name || nameFromFile(f); delete l.demo;
+  sel = l.id; renderAll(); changed();
+};
+const desk = $('desk');
+addEventListener('dragover', e => { e.preventDefault(); desk.classList.add('over'); });
+addEventListener('dragleave', e => { if (!e.relatedTarget) desk.classList.remove('over'); });
+addEventListener('drop', e => { e.preventDefault(); desk.classList.remove('over'); addFiles(e.dataTransfer.files); });
+
+/* ================= posun a přiblížení ================= */
+let wheelT;
+function wheel(e, l) {
+  if (!l || !IMG[l.img]) return;
+  e.preventDefault(); l.z *= Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0015)); refresh(l);
+  clearTimeout(wheelT); wheelT = setTimeout(changed, 300);
+}
+const ed = $('ed'), pt = new Map(); let moved = false;
+const mmPerPx = svg => 1 / svg.getScreenCTM().a;
+ed.addEventListener('pointerdown', e => {
+  if (e.button) return;
+  if (!pt.size) moved = false;
+  pt.set(e.pointerId, [e.clientX, e.clientY]); ed.setPointerCapture(e.pointerId);
+});
+ed.addEventListener('pointermove', e => {
+  const o = pt.get(e.pointerId), l = cur(); if (!o || !l || !IMG[l.img]) return;
+  const p = [e.clientX, e.clientY], u = mmPerPx(ed) / pt.size;
+  if (pt.size === 2) {
+    const q = [...pt.entries()].find(([k]) => k !== e.pointerId)[1];
+    l.z *= Math.hypot(p[0] - q[0], p[1] - q[1]) / Math.max(1, Math.hypot(o[0] - q[0], o[1] - q[1]));
+  }
+  move(l, (p[0] - o[0]) * u, (p[1] - o[1]) * u); pt.set(e.pointerId, p); moved = true; refresh(l);
+});
+const edEnd = e => { if (!pt.delete(e.pointerId) || pt.size) return; const l = cur(); if (moved) changed(); else if (e.type === 'pointerup' && l && !IMG[l.img]) pick(l.id); };
+ed.addEventListener('pointerup', edEnd); ed.addEventListener('pointercancel', edEnd);
+ed.addEventListener('wheel', e => wheel(e, cur()), {passive: false});
+ed.addEventListener('keydown', e => {
+  const l = cur(), d = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[e.key]; if (!l) return;
+  if (!IMG[l.img]) { if (e.key === 'Enter') pick(l.id); return; }
+  const st = e.shiftKey ? 2 : .5;
+  if (d) move(l, d[0] * st, d[1] * st); else if (e.key === '+' || e.key === '=') l.z *= 1.05; else if (e.key === '-') l.z /= 1.05; else return;
+  e.preventDefault(); refresh(l); changed();
+});
+
+const sh = $('sheets'); let drag = null;
+sh.addEventListener('pointerdown', e => {
+  const g = e.target.closest('.it'); if (!g || e.button) return;
+  const l = P.items.find(l => l.id === g.dataset.id);
+  if (e.pointerType === 'touch') return;                     // prstem se papír posouvá, ladí se v panelu
+  select(l.id);
+  if (IMG[l.img]) { drag = {l, x: e.clientX, y: e.clientY, u: mmPerPx(g.ownerSVGElement) * (g.dataset.f === '1' ? -1 : 1), m: false}; sh.setPointerCapture(e.pointerId); e.preventDefault(); }
+});
+sh.addEventListener('pointermove', e => {
+  if (!drag) return;
+  move(drag.l, (e.clientX - drag.x) * drag.u, (e.clientY - drag.y) * drag.u); drag.x = e.clientX; drag.y = e.clientY; drag.m = true; refresh(drag.l);
+});
+const shEnd = () => { if (drag && drag.m) changed(); drag = null; };
+sh.addEventListener('pointerup', shEnd); sh.addEventListener('pointercancel', shEnd);
+sh.addEventListener('click', e => {
+  const g = e.target.closest('.it'); if (!g) return;
+  const l = P.items.find(l => l.id === g.dataset.id); select(l.id);
+  if (!IMG[l.img]) pick(l.id); else if (narrow()) $('edBox').scrollIntoView({block: 'start'});
+});
+sh.addEventListener('wheel', e => { const g = e.target.closest('.it'); if (g && g.dataset.id === sel) wheel(e, cur()); }, {passive: false});
+
+/* ================= ovládání ================= */
+const icon = t => `<svg viewBox="-29 -31 58 62"><path d="${T[t].d}"/></svg>${T[t].n}`;
+$('type').innerHTML = TK.map(t => `<button data-t="${t}">${icon(t)}</button>`).join('');
+$('newType').innerHTML = TK.map(t => `<button data-t="${t}">${icon(t)}</button>`).join('') +
+  `<button data-t="all"><svg viewBox="-29 -31 58 62">${TK.map((t, i) => `<path d="${T[t].d}" transform="translate(${i % 2 ? 15 : -15} ${i > 1 ? 15 : -15}) scale(.45)" style="stroke-width:7"/>`).join('')}</svg>Všechny</button>`;
+$('cnts').innerHTML = TK.map(t => `<div class="cnt" data-t="${t}"><svg viewBox="-29 -31 58 62"><path d="${T[t].d}"/></svg><label for="c-${t}">${T[t].n}</label><button data-d="-1" aria-label="${T[t].n}: ubrat">−</button><input type="number" inputmode="numeric" min="0" max="300" id="c-${t}"><button data-d="1" aria-label="${T[t].n}: přidat">+</button><button data-d="fill">Zaplnit</button></div>`).join('');
+$('cnts').onclick = e => { const b = e.target.closest('button'); if (!b) return; const t = b.parentElement.dataset.t; b.dataset.d === 'fill' ? fillPaper([t]) : setCount(t, total(t) + +b.dataset.d); };
+$('cnts').onchange = e => { const t = e.target.parentElement.dataset.t, v = num(e.target.value, total(t)); setCount(t, v); e.target.value = total(t); };
+$('bFillAll').onclick = () => fillPaper(TK);
+$('bFillEmpty').onclick = () => { P.items.forEach(l => { if (!IMG[l.img]) { fillSlot(l); delete l.demo; } }); renderAll(); changed(); };
+$('cyc').onchange = () => { L.cyc = $('cyc').checked; saveL(); };
+const markNew = () => $('newType').querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.t === L.newT); b.setAttribute('aria-pressed', b.dataset.t === L.newT); });
+$('newType').onclick = e => { const b = e.target.closest('button'); if (b) { L.newT = b.dataset.t; saveL(); markNew(); } };
+const act = fn => () => { const l = cur(); if (l) { fn(l, P.items.indexOf(l)); renderAll(); changed(); } };
+$('type').onclick = e => { const b = e.target.closest('button'); if (b) act(l => { l.t = b.dataset.t; delete l.demo; })(); };
+$('bPhoto').onclick = () => cur() && pick(sel);
+$('bReset').onclick = act(l => Object.assign(l, {x: .5, y: .45, z: 1, r: 0}));
+$('bDup').onclick = act((l, i) => { const c = {...l, id: uid()}; P.items.splice(i + 1, 0, c); sel = c.id; });
+$('bAllT').onclick = act((l, i) => { P.items.splice(i + 1, 0, ...TK.filter(t => t !== l.t && !P.items.some(o => o.img === l.img && o.t === t)).map(t => ({...l, id: uid(), t}))); });
+$('bL').onclick = act((l, i) => { if (i) { P.items.splice(i, 1); P.items.splice(i - 1, 0, l); } });
+$('bR').onclick = act((l, i) => { P.items.splice(i, 1); P.items.splice(i + 1, 0, l); });
+$('bDel').onclick = act((l, i) => { P.items.splice(i, 1); sel = (P.items[i] || P.items[i - 1] || {}).id || null; toast('Ozdoba smazána (Ctrl+Z vrátí).'); });
+$('name').oninput = () => { const l = cur(); if (l) { l.name = $('name').value; renderSheets(); persist(); } };
+$('n').oninput = () => { const l = cur(); if (l) { l.n = clamp(Math.round(num($('n').value, 1)), 1, 50); renderSheets(); persist(); } };
+$('name').onchange = changed; $('n').onchange = () => { $('n').value = cur() ? cur().n : 1; changed(); };
+const live = fn => () => { const l = cur(); if (l) { fn(l); refresh(l); } };
+$('z').oninput = live(l => l.z = ZMAX ** ($('z').value / 100)); $('r').oninput = live(l => l.r = num($('r').value));
+$('z').onchange = $('r').onchange = changed;
+const step = fn => () => { live(fn)(); changed(); }, turn = d => l => l.r = (l.r + d + 540) % 360 - 180;
+$('zM').onclick = step(l => l.z /= 1.05); $('zP').onclick = step(l => l.z *= 1.05);
+$('rM').onclick = step(turn(-1)); $('rP').onclick = step(turn(1));
+$('frame').onchange = () => { L.frame = $('frame').checked; saveL(); renderEditor(); };
+
+for (const k of ['pw', 'ph', 'gap']) {
+  $(k).oninput = () => { const v = num($(k).value); if (k === 'gap' ? v >= 0 : v >= 30 && v <= 1300) { P[k] = v; renderAll(); changed(); } };
+  $(k).onblur = () => $(k).value = P[k];
+}
+$('paper').onchange = e => {
+  if (e.target.value === 'custom') return $('pw').focus();
+  let [w, h] = e.target.value.split('x').map(Number); if (P.pw > P.ph) [w, h] = [h, w];
+  P.pw = w; P.ph = h; renderAll(); changed();
+};
+$('bRotate').onclick = () => { [P.pw, P.ph] = [P.ph, P.pw]; renderAll(); changed(); };
+for (const k of ['cut', 'labels', 'tight']) $(k).onchange = () => { P[k] = $(k).checked; renderAll(); changed(); };
+$('ruler').onchange = renderSheets;
+$('bClear').onclick = () => { if (P.items.length && confirm('Smazat všechny ozdoby? (Ctrl+Z vrátí)')) { P.items = []; renderAll(); changed(); } };
+
+function fillPrinters() {
+  $('printer').innerHTML = L.printers.map(p => `<option value="${esc(p.id)}">${esc(p.n)}</option>`).join('');
+  $('printer').value = prn().id; PRN_KEYS.forEach(k => $(k).value = prn()[k] = num(prn()[k])); $('bPrDel').disabled = L.printers.length < 2;
+}
+const prCh = () => { saveL(); fillPrinters(); renderSheets(); };
+$('printer').onchange = () => { L.printer = $('printer').value; prCh(); };
+$('bPrNew').onclick = () => { const n = (prompt('Název tiskárny:', 'Tiskárna ' + (L.printers.length + 1)) || '').trim(); if (n) { const p = {...prn(), id: 'p' + uid(), n}; L.printers.push(p); L.printer = p.id; prCh(); } };
+$('bPrRen').onclick = () => { const n = (prompt('Nový název tiskárny:', prn().n) || '').trim(); if (n) { prn().n = n; prCh(); } };
+$('bPrDel').onclick = () => { if (L.printers.length > 1 && confirm(`Smazat tiskárnu „${prn().n}“?`)) { L.printers = L.printers.filter(p => p !== prn()); L.printer = L.printers[0].id; prCh(); } };
+PRN_KEYS.forEach(k => $(k).oninput = () => { const v = num($(k).value); prn()[k] = k[0] === 's' ? Math.max(0, v) : v; saveL(); renderSheets(); });
+$('showSafe').onchange = () => { L.showSafe = $('showSafe').checked; saveL(); renderSheets(); };
+$('zoom').oninput = () => { L.zoom = num($('zoom').value, 1); L.zoomSet = 1; saveL(); document.documentElement.style.setProperty('--zoom', L.zoom); };
+
+/* ================= projekt ================= */
+$('projName').oninput = () => { P.name = $('projName').value; persist(); }; $('projName').onchange = changed;
+$('bNew').onclick = () => {
+  if (P.items.some(l => l.img) && !confirm('Začít nový projekt? Aktuální se přepíše (uložit ho můžeš do souboru).')) return;
+  const {pw, ph, gap, cut, labels, tight} = P; P = {...DEFAULT(), pw, ph, gap, cut, labels, tight}; renderAll(); changed();
+};
+const toData = b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); });
+$('bSave').onclick = async () => {
+  const images = {};
+  for (const l of P.items) if (IMG[l.img] && !images[l.img]) images[l.img] = await toData(IMG[l.img].blob);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({app: 'Ozdoby', version: 1, project: P, images})], {type: 'application/json'}));
+  a.download = (P.name || 'fotky do ozdob').replace(/[\\/:*?"<>|]+/g, ' ').trim() + '.ozdoby.json';
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast('Projekt uložen do souboru.');
+};
+$('bOpen').onclick = () => $('fOpen').click();
+$('fOpen').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text()); if (d.app !== 'Ozdoby' || !d.project) throw 0;
+    for (const [id, url] of Object.entries(d.images || {})) {
+      if (!/^\w+$/.test(id) || !/^data:image\//.test(url)) continue;
+      const blob = await (await fetch(url)).blob(); await addBlob(id, blob); dbPut('img', id, blob);
+    }
+    P = normalize(d.project); P.items.forEach(l => { l.id = uid(); for (const k of ['x', 'y', 'z', 'r', 'n']) l[k] = num(l[k], 1); });
+    for (const k of ['pw', 'ph', 'gap']) P[k] = num(P[k], DEFAULT()[k]);
+    sel = null; renderAll(); changed(); toast('Projekt otevřen.');
+  } catch (err) { toast('Tohle není soubor projektu Fotky do ozdob.'); }
+};
+
+$('bPrint').onclick = () => {
+  if (!P.items.some(l => IMG[l.img])) return toast('Nejdřív přidej aspoň jednu fotku.');
+  document.activeElement && document.activeElement.blur(); print();
+};
+$('bUndo').onclick = undo;
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey && !e.target.matches('input:not([type=range],[type=checkbox])')) { e.preventDefault(); undo(); }
+});
+
+/* ================= start ================= */
+(async () => {
+  if (!L.zoomSet) L.zoom = clamp(Math.floor((desk.clientWidth - 40) / (210 * 96 / 25.4) * 20) / 20, .4, 1);
+  $('zoom').value = L.zoom; $('showSafe').checked = L.showSafe; $('frame').checked = L.frame; $('cyc').checked = L.cyc;
+  $('dims').textContent = 'Rozměry fotek: ' + TK.map(k => `${T[k].n.toLowerCase()} ${T[k].w.toFixed(0)} × ${T[k].h.toFixed(0)} mm`).join(', ') + '.';
+  markNew(); fillPrinters();
+  try {
+    const s = await dbGet('kv', 'project'); if (s) P = normalize(JSON.parse(s));
+    const used = new Set(P.items.map(l => l.img));
+    for (const k of await dbOp('img', 'readonly', st => st.getAllKeys()) || []) {
+      if (!used.has(k)) { dbOp('img', 'readwrite', st => st.delete(k)); continue; }
+      const b = await dbGet('img', k); if (b) await addBlob(k, b);
+    }
+  } catch (e) {}
+  last = JSON.stringify(P); $('bUndo').disabled = true; renderAll();
+})();
+}
+</script>
+</body>
+</html>
